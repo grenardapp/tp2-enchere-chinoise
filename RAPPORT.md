@@ -1,6 +1,6 @@
 # Rapport de TP — Mise en œuvre d'une enchère chinoise
 
-**Formation :** M1 CDSI FA — S07U03EXFA
+**Formation :** M1 CDSI FI — S07U03EXFA
 **Matière :** Exploitation des failles des systèmes distribués : Blockchain
 **Année universitaire :** 2026–2027
 **Environnement de test :** Remix VM
@@ -14,19 +14,94 @@ contrat est le bénéficiaire et ne participe pas aux enchères.
 
 ## Partie 1 — Fonctionnalités de l'enchère (80 %)
 
-Dans `Auction.sol`, j'ai :
+### Données du contrat
 
-- défini les structures `Item` et `Person`, ainsi que les tableaux et le mapping
-  nécessaires ;
-- initialisé le bénéficiaire avec l'adresse du déployeur et créé les trois
-  articles, indexés de 0 à 2 ;
-- implémenté l'inscription des enchérisseurs avec un identifiant, une adresse et
-  cinq tickets ;
-- implémenté `bid()` pour vérifier le solde de tickets et l'identifiant de
-  l'article, déduire les tickets utilisés et ajouter l'identifiant de
-  l'enchérisseur à l'article choisi ;
-- implémenté `revealWinners()` pour sélectionner un ticket par article et
-  enregistrer l'adresse de l'enchérisseur correspondant ;
+```solidity
+struct Item {
+    uint itemId;
+    uint[] itemTokens;
+}
+
+struct Person {
+    uint remainingTokens;
+    uint personId;
+    address addr;
+}
+```
+
+`Item` représente un article et contient la liste des tickets placés sur celui-ci.
+`Person` représente un enchérisseur, son identifiant, son adresse et son solde
+de tickets.
+
+### Initialisation du bénéficiaire et des articles
+
+```solidity
+beneficiary = msg.sender;
+uint[] memory emptyArray = new uint[](0);
+items[0] = Item({itemId: 0, itemTokens: emptyArray});
+items[1] = Item({itemId: 1, itemTokens: emptyArray});
+items[2] = Item({itemId: 2, itemTokens: emptyArray});
+```
+
+Le déployeur (`msg.sender`) devient le bénéficiaire. Le constructeur crée les
+trois articles avec des identifiants de 0 à 2 et une liste de tickets initialement
+vide.
+
+### Inscription
+
+```solidity
+bidders[bidderCount].personId = bidderCount;
+bidders[bidderCount].addr = msg.sender;
+bidders[bidderCount].remainingTokens = 5;
+tokenDetails[msg.sender] = bidders[bidderCount];
+bidderCount++;
+```
+
+Chaque inscription attribue un identifiant, associe l'adresse de l'appelant à
+l'enchérisseur, lui donne cinq tickets et mémorise ses informations dans le
+mapping `tokenDetails`.
+
+### Enchères et tickets
+
+```solidity
+require(tokenDetails[msg.sender].remainingTokens >= _count, "Not enough tokens");
+require(tokenDetails[msg.sender].remainingTokens > 0, "No tokens remaining");
+require(_itemId <= 2, "Invalid item ID");
+
+uint balance = tokenDetails[msg.sender].remainingTokens - _count;
+tokenDetails[msg.sender].remainingTokens = balance;
+bidders[tokenDetails[msg.sender].personId].remainingTokens = balance;
+
+Item storage bidItem = items[_itemId];
+for (uint i = 0; i < _count; i++) {
+    bidItem.itemTokens.push(tokenDetails[msg.sender].personId);
+}
+```
+
+La fonction vérifie que l'enchérisseur dispose d'assez de tickets et que
+l'identifiant de l'article est valide. Elle déduit ensuite les tickets utilisés
+et ajoute l'identifiant de l'enchérisseur dans la liste de l'article autant de
+fois que de tickets misés. Chaque entrée de cette liste représente ainsi une
+chance de gagner.
+
+### Révélation des gagnants
+
+```solidity
+for (uint id = 0; id < 3; id++) {
+    Item storage currentItem = items[id];
+    if (currentItem.itemTokens.length != 0) {
+        uint randomIndex =
+            (block.number / currentItem.itemTokens.length) %
+            currentItem.itemTokens.length;
+        uint winnerId = currentItem.itemTokens[randomIndex];
+        winners[id] = bidders[winnerId].addr;
+    }
+}
+```
+
+La fonction parcourt les trois articles. Si un article a reçu des tickets,
+elle sélectionne une entrée de sa liste et associe l'enchérisseur correspondant
+à `winners[id]`.
 
 J'ai initialisé explicitement le tableau de tickets vide dans le constructeur
 afin que les trois articles soient créés avec une liste vide valide. Les
@@ -34,10 +109,21 @@ transferts d'argent ne sont pas gérés, conformément aux hypothèses du sujet.
 
 ## Partie 2 — Modificateur `onlyOwner` (20 %)
 
-J'ai ajouté le modificateur `onlyOwner`, qui vérifie que `msg.sender` est égal à
-`beneficiary`. Je l'ai appliqué à `revealWinners()` : seul le compte qui a
-déployé le contrat peut donc révéler les gagnants. Un appel depuis un compte
-enchérisseur est rejeté.
+```solidity
+modifier onlyOwner {
+    require(msg.sender == beneficiary, "Only the owner can reveal winners");
+    _;
+}
+
+function revealWinners() public onlyOwner {
+    // Révélation des gagnants
+}
+```
+
+Le modificateur vérifie que l'appelant (`msg.sender`) est le bénéficiaire.
+L'instruction `_` exécute ensuite le corps de la fonction. En appliquant
+`onlyOwner` à `revealWinners()`, seul le déployeur peut révéler les gagnants ;
+un appel depuis un compte enchérisseur est rejeté.
 
 ## Vérification des consignes et essais
 
