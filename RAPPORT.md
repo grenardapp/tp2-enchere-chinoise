@@ -19,20 +19,24 @@
 | Test | Resultat |
 |---|---|
 | Compilation avec Solidity 0.8.30 | Reussie |
-| Deploiement depuis le compte 0 et verification du beneficiaire | Reussie |
-| Inscription des comptes 1 a 4 | Reussie dans la sortie Remix communiquee |
-| Encheres des quatre comptes sur les trois articles | Reussies dans la sortie Remix communiquee |
-| Refus de `revealWinners()` pour un enchérisseur | Reussi dans la sortie Remix communiquee |
-| Revelation par le beneficiaire et validation des trois gagnants | Reussies dans la sortie Remix communiquee |
-| Refus d'une cinquieme inscription, d'un compte non inscrit, d'un article invalide et d'encheres excessives | Ajoutes au script ; a executer avec la version etendue |
-| Refus d'une enchere lorsque les tickets sont epuises | Ajoute au script ; a executer avec la version etendue |
+| Deploiement depuis le compte 0 et verification du beneficiaire | Reussi |
+| Inscription des comptes 1 a 4 | Reussie |
+| Encheres des quatre comptes sur les trois articles | Reussies |
+| Refus d'une cinquieme inscription | Reussi |
+| Refus d'une enchere depuis un compte non inscrit | Reussi |
+| Refus d'un identifiant d'article hors de 0..2 | Reussi |
+| Refus d'une enchere superieure au solde de tickets | Reussi |
+| Refus de `revealWinners()` pour un encherisseur | Reussi |
+| Refus d'une enchere apres epuisement des tickets | Reussi |
+| Revelation par le beneficiaire | Reussie |
+| Verification des trois gagnants comme encherisseurs inscrits | Reussie |
 
-La sortie Remix deja partagee confirme que le scenario principal fonctionne :
-le contrat a ete deploye, quatre encherisseurs se sont inscrits et ont enchéri,
-le controle d'acces a bloque un enchérisseur, puis chaque gagnant revele etait
-un encherisseur inscrit. Les tests de rejet supplementaires ont ete ajoutes
-ensuite au script ; ils doivent etre relances dans Remix pour confirmer leur
-execution et completer les resultats.
+La sequence complete et les tests de rejet ont ete executes dans Remix VM. Le
+script confirme que seul le beneficiaire peut reveler les gagnants et que les
+trois adresses gagnantes correspondent a des encherisseurs inscrits. Une
+tentative manuelle d'appeler `revealWinners()` depuis un compte non proprietaire
+revertit avec `Only the owner can reveal winners` : ce refus est le comportement
+attendu, et le script teste egalement ce controle avec succes.
 
 ## Limite connue
 
