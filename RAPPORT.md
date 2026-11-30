@@ -1,5 +1,6 @@
 # Rapport de TP — Mise en œuvre d'une enchère chinoise
 
+**Étudiante :** Roussel Gwenaëlle
 **Formation :** M1 CDSI FI — S07U03EXFA
 **Matière :** Exploitation des failles des systèmes distribués : Blockchain
 **Année universitaire :** 2026–2027
@@ -139,7 +140,7 @@ Remix VM. La séquence principale demandée dans le sujet a été suivie :
    j'ai révélé les gagnants depuis le compte 0.
 5. J'ai consulté et vérifié les gagnants des articles 0, 1 et 2 : chacun est
    une adresse inscrite. Lors du dernier essai, l'article 0 a été attribué au
-   compte 3 et les articles 1 et 2 au compte 4.
+   compte 1 et les articles 1 et 2 au compte 4.
 
 J'ai également vérifié les cas de rejet suivants :
 
@@ -152,6 +153,33 @@ J'ai également vérifié les cas de rejet suivants :
 | Un enchérisseur ne peut pas révéler les gagnants                    | Réussie  |
 | Un enchérisseur ayant épuisé ses tickets ne peut plus enchérir      | Réussie  |
 | Le bénéficiaire peut révéler les gagnants                           | Réussie  |
+
+### Extrait des résultats Remix
+
+Voici une transcription des lignes pertinentes du terminal Remix lors du
+dernier essai complet (ce bloc est une transcription, pas une capture d'écran) :
+
+```text
+Auction deployed at 0xd2a5bC10698FD955D1Fe6cb468a17809A08fd005
+PASS: account 0 is the auction beneficiary.
+Registered bidder 1 ... Registered bidder 4
+PASS: a fifth bidder cannot register reverted as expected.
+PASS: an unregistered account cannot place a positive bid reverted as expected.
+PASS: an item index outside 0..2 is rejected reverted as expected.
+PASS: a bid exceeding the five-token allowance is rejected reverted as expected.
+Bidder 1 placed one token on each item.
+Bidder 2 placed one token on each item.
+Bidder 3 placed one token on each item.
+Bidder 4 placed one token on each item.
+PASS: a bidder cannot reveal the winners reverted as expected.
+PASS: a bidder cannot spend more tokens than remain reverted as expected.
+PASS: a bidder with no tokens cannot bid, even with a zero count reverted as expected.
+PASS: the owner revealed the winners.
+PASS: item 0 winner is a registered bidder (0xAb8483F64d9C6d1EcF9b849Ae677dD3315835cb2).
+PASS: item 1 winner is a registered bidder (0x617F2E2fD72FD9D5503197092aC168c91465E7f2).
+PASS: item 2 winner is a registered bidder (0x617F2E2fD72FD9D5503197092aC168c91465E7f2).
+Auction test completed successfully.
+```
 
 ## Conclusion
 
