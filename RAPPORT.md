@@ -1,6 +1,6 @@
 # Rapport de TP — Mise en œuvre d'une enchère chinoise
 
-**Formation :** M1 CDSI FI — S07U03EXFA
+**Formation :** M1 CDSI FA — S07U03EXFA
 **Matière :** Exploitation des failles des systèmes distribués : Blockchain
 **Année universitaire :** 2026–2027
 **Environnement de test :** Remix VM
@@ -12,7 +12,7 @@ enchère chinoise. Le contrat suit les hypothèses du sujet : trois articles,
 quatre enchérisseurs et cinq tickets par enchérisseur. Le compte qui déploie le
 contrat est le bénéficiaire et ne participe pas aux enchères.
 
-## Réalisation
+## Partie 1 — Fonctionnalités de l'enchère (80 %)
 
 Dans `Auction.sol`, j'ai :
 
@@ -27,12 +27,17 @@ Dans `Auction.sol`, j'ai :
   l'enchérisseur à l'article choisi ;
 - implémenté `revealWinners()` pour sélectionner un ticket par article et
   enregistrer l'adresse de l'enchérisseur correspondant ;
-- ajouté le modificateur `onlyOwner`, qui réserve la révélation des gagnants au
-  bénéficiaire.
 
 J'ai initialisé explicitement le tableau de tickets vide dans le constructeur
 afin que les trois articles soient créés avec une liste vide valide. Les
 transferts d'argent ne sont pas gérés, conformément aux hypothèses du sujet.
+
+## Partie 2 — Modificateur `onlyOwner` (20 %)
+
+J'ai ajouté le modificateur `onlyOwner`, qui vérifie que `msg.sender` est égal à
+`beneficiary`. Je l'ai appliqué à `revealWinners()` : seul le compte qui a
+déployé le contrat peut donc révéler les gagnants. Un appel depuis un compte
+enchérisseur est rejeté.
 
 ## Vérification des consignes et essais
 
@@ -52,15 +57,15 @@ Remix VM. La séquence principale demandée dans le sujet a été suivie :
 
 J'ai également vérifié les cas de rejet suivants :
 
-| Vérification | Résultat |
-|---|---|
-| Une cinquième adresse ne peut pas s'inscrire | Réussie |
-| Une adresse non inscrite ne peut pas enchérir | Réussie |
-| Un identifiant d'article hors de l'intervalle 0–2 est refusé | Réussie |
-| Une enchère supérieure au nombre de tickets disponibles est refusée | Réussie |
-| Un enchérisseur ne peut pas révéler les gagnants | Réussie |
-| Un enchérisseur ayant épuisé ses tickets ne peut plus enchérir | Réussie |
-| Le bénéficiaire peut révéler les gagnants | Réussie |
+| Vérification                                                        | Résultat |
+| ------------------------------------------------------------------- | -------- |
+| Une cinquième adresse ne peut pas s'inscrire                        | Réussie  |
+| Une adresse non inscrite ne peut pas enchérir                       | Réussie  |
+| Un identifiant d'article hors de l'intervalle 0–2 est refusé        | Réussie  |
+| Une enchère supérieure au nombre de tickets disponibles est refusée | Réussie  |
+| Un enchérisseur ne peut pas révéler les gagnants                    | Réussie  |
+| Un enchérisseur ayant épuisé ses tickets ne peut plus enchérir      | Réussie  |
+| Le bénéficiaire peut révéler les gagnants                           | Réussie  |
 
 ## Conclusion
 
