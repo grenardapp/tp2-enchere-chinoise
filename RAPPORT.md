@@ -1,45 +1,70 @@
-# Rapport — TP enchere chinoise
+# Rapport de TP — Mise en œuvre d'une enchère chinoise
 
-**Date :** 30 novembre 2026  
-**Technologie :** Solidity, Remix VM et ethers.js (script Remix)
+**Formation :** M1 CDSI FI — S07U03EXFA
+**Matière :** Exploitation des failles des systèmes distribués : Blockchain
+**Année universitaire :** 2026–2027
+**Environnement de test :** Remix VM
 
-## Travail realise
+## Objectif
 
-- Complete les six taches de la partie 1 dans `Auction.sol` : initialisation du
-  beneficiaire et des trois articles, inscription, validation et consommation
-  des tickets, puis attribution des gagnants.
-- Ajoute le modificateur `onlyOwner` pour reserver `revealWinners()` au
-  beneficiaire, conformement a la partie 2.
-- Ajoute `scripts/test_auction.ts`, qui deploie le contrat, execute les appels
-  avec plusieurs comptes Remix et verifie les resultats.
-- Conserve les emplacements et le comportement demandes par le modele du TP.
+J'ai réalisé et testé dans Remix un smart contract Solidity pour gérer une
+enchère chinoise. Le contrat suit les hypothèses du sujet : trois articles,
+quatre enchérisseurs et cinq tickets par enchérisseur. Le compte qui déploie le
+contrat est le bénéficiaire et ne participe pas aux enchères.
 
-## Tests
+## Réalisation
 
-| Test | Resultat |
+Dans `Auction.sol`, j'ai :
+
+- défini les structures `Item` et `Person`, ainsi que les tableaux et le mapping
+  nécessaires ;
+- initialisé le bénéficiaire avec l'adresse du déployeur et créé les trois
+  articles, indexés de 0 à 2 ;
+- implémenté l'inscription des enchérisseurs avec un identifiant, une adresse et
+  cinq tickets ;
+- implémenté `bid()` pour vérifier le solde de tickets et l'identifiant de
+  l'article, déduire les tickets utilisés et ajouter l'identifiant de
+  l'enchérisseur à l'article choisi ;
+- implémenté `revealWinners()` pour sélectionner un ticket par article et
+  enregistrer l'adresse de l'enchérisseur correspondant ;
+- ajouté le modificateur `onlyOwner`, qui réserve la révélation des gagnants au
+  bénéficiaire.
+
+J'ai initialisé explicitement le tableau de tickets vide dans le constructeur
+afin que les trois articles soient créés avec une liste vide valide. Les
+transferts d'argent ne sont pas gérés, conformément aux hypothèses du sujet.
+
+## Vérification des consignes et essais
+
+J'ai compilé le contrat avec Solidity 0.8.30, puis exécuté les essais dans
+Remix VM. La séquence principale demandée dans le sujet a été suivie :
+
+1. J'ai déployé le contrat depuis le compte 0 et vérifié qu'il est le
+   bénéficiaire.
+2. J'ai inscrit les comptes 1 à 4.
+3. Depuis chacun de ces comptes, j'ai placé une enchère d'un ticket sur chacun
+   des trois articles : `(0, 1)`, `(1, 1)` et `(2, 1)`.
+4. J'ai vérifié qu'un enchérisseur ne peut pas appeler `revealWinners()`, puis
+   j'ai révélé les gagnants depuis le compte 0.
+5. J'ai consulté et vérifié les gagnants des articles 0, 1 et 2 : chacun est
+   une adresse inscrite. Lors du dernier essai, l'article 0 a été attribué au
+   compte 3 et les articles 1 et 2 au compte 4.
+
+J'ai également vérifié les cas de rejet suivants :
+
+| Vérification | Résultat |
 |---|---|
-| Compilation avec Solidity 0.8.30 | Reussie |
-| Deploiement depuis le compte 0 et verification du beneficiaire | Reussi |
-| Inscription des comptes 1 a 4 | Reussie |
-| Encheres des quatre comptes sur les trois articles | Reussies |
-| Refus d'une cinquieme inscription | Reussi |
-| Refus d'une enchere depuis un compte non inscrit | Reussi |
-| Refus d'un identifiant d'article hors de 0..2 | Reussi |
-| Refus d'une enchere superieure au solde de tickets | Reussi |
-| Refus de `revealWinners()` pour un encherisseur | Reussi |
-| Refus d'une enchere apres epuisement des tickets | Reussi |
-| Revelation par le beneficiaire | Reussie |
-| Verification des trois gagnants comme encherisseurs inscrits | Reussie |
+| Une cinquième adresse ne peut pas s'inscrire | Réussie |
+| Une adresse non inscrite ne peut pas enchérir | Réussie |
+| Un identifiant d'article hors de l'intervalle 0–2 est refusé | Réussie |
+| Une enchère supérieure au nombre de tickets disponibles est refusée | Réussie |
+| Un enchérisseur ne peut pas révéler les gagnants | Réussie |
+| Un enchérisseur ayant épuisé ses tickets ne peut plus enchérir | Réussie |
+| Le bénéficiaire peut révéler les gagnants | Réussie |
 
-La sequence complete et les tests de rejet ont ete executes dans Remix VM. Le
-script confirme que seul le beneficiaire peut reveler les gagnants et que les
-trois adresses gagnantes correspondent a des encherisseurs inscrits. Une
-tentative manuelle d'appeler `revealWinners()` depuis un compte non proprietaire
-revertit avec `Only the owner can reveal winners` : ce refus est le comportement
-attendu, et le script teste egalement ce controle avec succes.
+## Conclusion
 
-## Limite connue
-
-La selection du gagnant utilise le numero de bloc, comme dans le code fourni.
-Ce mecanisme convient a l'exercice, mais ne fournit pas un hasard imprevisible
-et securise pour une enchere de production.
+Les exigences fonctionnelles des parties 1 et 2, ainsi que la séquence de test
+indiquée dans le sujet, sont vérifiées. Le choix du gagnant utilise le numéro
+de bloc comme dans le modèle fourni ; cette méthode est adaptée à l'exercice,
+mais ne constitue pas un générateur de hasard sécurisé pour un usage réel.
